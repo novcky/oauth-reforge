@@ -4,6 +4,7 @@ import sys
 import time
 import threading
 import shutil
+import unicodedata
 from pathlib import Path
 from datetime import datetime
 
@@ -300,8 +301,35 @@ class ConsoleChannelView:
         return line
 
     def _fit_line(self, line: str, width: int) -> str:
-        if len(line) <= width:
+        if self._display_width(line) <= width:
             return line
-        if width <= 4:
-            return line[:width]
-        return line[: width - 3] + "..."
+        if width <= 0:
+            return ""
+        if width <= 3:
+            return self._truncate_to_width(line, width)
+        return self._truncate_to_width(line, width - 3) + "..."
+
+    def _char_width(self, ch: str) -> int:
+        if not ch:
+            return 0
+        if unicodedata.combining(ch):
+            return 0
+        if unicodedata.east_asian_width(ch) in {"W", "F"}:
+            return 2
+        return 1
+
+    def _display_width(self, text: str) -> int:
+        return sum(self._char_width(ch) for ch in text)
+
+    def _truncate_to_width(self, text: str, width: int) -> str:
+        if width <= 0:
+            return ""
+        current = 0
+        out = []
+        for ch in text:
+            w = self._char_width(ch)
+            if current + w > width:
+                break
+            out.append(ch)
+            current += w
+        return "".join(out)
