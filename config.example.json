@@ -1,0 +1,17 @@
+{
+  "defaults": {
+    "workers": 5,
+    "otp_timeout": 60,
+    "stagger": 0.8,
+    "cooldown_hours": 6,
+    "cooldown_otp_hours": 1,
+    "limit": 0,
+    "console_verbose": false,
+    "console_view": "channels"
+  },
+  "runtime": {
+    "proxy": "auto",
+    "duckmail_bearer": "",
+    "duckmail_api_base": "https://api.duckmail.sbs"
+  }
+}
